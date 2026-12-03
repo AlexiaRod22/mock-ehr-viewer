@@ -6,7 +6,7 @@ function PcrTile({patient}){
             <h3>PCR</h3>
 
             <p>Name:  {patient.name}</p>
-            <p>FHIR ID: {patient.fhirId}</p>
+            <p>HCN: {patient.hcn}</p>
             <p>DOB: {formatDate(patient.dob)}</p>
             <p>Gender: {patient.gender}</p>
 

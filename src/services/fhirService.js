@@ -19,7 +19,9 @@ function mapPatient(patientResource){
 
         gender: patientResource.gender,
 
-        fhirId: patientResource.id
+        fhirId: patientResource.id,
+
+        hcn: patientResource.identifier?.[0]?.value
     };
 
 }

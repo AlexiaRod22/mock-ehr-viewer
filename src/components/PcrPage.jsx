@@ -14,8 +14,8 @@ function PcrPage({patient}){
                     </div>
 
                     <div>
-                        <strong>FHIR ID</strong>
-                        <p>{patient.fhirId}</p>
+                        <strong>HCN</strong>
+                        <p>{patient.hcn}</p>
                     </div>
 
                     <div>

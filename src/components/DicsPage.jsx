@@ -47,6 +47,10 @@ function DicsPage({patient}){
                     <p>
                         {formatDate(study.studyDate)}
                     </p>
+
+                    <button>
+                        View Images
+                    </button>
                 </div>
             ))}
         </div>
