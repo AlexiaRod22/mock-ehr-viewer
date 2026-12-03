@@ -5,9 +5,6 @@ function PcrTile({patient}){
         <div className = "tile">
             <h3>PCR</h3>
 
-            <p>
-                Source: FHIR Patient
-            </p>
             <p>Name:  {patient.name}</p>
             <p>FHIR ID: {patient.fhirId}</p>
             <p>DOB: {formatDate(patient.dob)}</p>

@@ -22,17 +22,21 @@ function DicsPage({patient}){
                 {studies.length}{' '} Results
             </p>
             
-            <p>
-                Source: FHIR Imaging Study
-            </p>
-
 
             {studies.map((study,index) => (
                 <div
                     className="detail-card"
                     key={index}
                 >
-                    <strong>{study.imageTitle}</strong>
+                    <strong>
+                        {study.description}
+                    </strong>
+
+                    <p>
+                        Description:
+                        {' '}
+                        {study.seriesDescription}
+                    </p>
 
                     <p>
                         Modality:
@@ -40,7 +44,9 @@ function DicsPage({patient}){
                         {study.modality}
                     </p>
 
-                    <p>Study Date: {' '}{formatDate(study.studyDate)}</p>
+                    <p>
+                        {formatDate(study.studyDate)}
+                    </p>
                 </div>
             ))}
         </div>

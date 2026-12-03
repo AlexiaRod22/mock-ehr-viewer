@@ -22,10 +22,6 @@ function OlisPage({patient}){
                 {labResults.length}{' '} Results
             </p>
 
-            <p>
-                Source: FHIR Observations
-            </p>
-
             {labResults.map((result,index) => (
                 <div
                     className="detail-card"

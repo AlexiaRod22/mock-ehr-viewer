@@ -22,10 +22,6 @@ function OlisTile({patient}){
                 {labResults.length}{' '} Results
             </p>
 
-            <p>
-                Source: FHIR Observations
-            </p>
-
             {labResults.map((result,index) => (
                 <div
                     className="result-card"

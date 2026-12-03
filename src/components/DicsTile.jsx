@@ -22,9 +22,7 @@ function DicsTile({patient}){
                 {studies.length}{' '} Results
             </p>
             
-            <p>
-                Source: FHIR Imaging Study
-            </p>
+
 
 
             {studies.map((study,index) => (
@@ -48,9 +46,9 @@ function DicsTile({patient}){
                         {study.modality}
                     </p>
 
-                    <small>
+                    <p>
                         {formatDate(study.studyDate)}
-                    </small>
+                    </p>
                 </div>
             ))}
         </div>
