@@ -26,16 +26,15 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                 </p>
             </div>
 
-            <div
-                className="detail-card"
-                style={{
-                    height: "500px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center"
-                }}
-            >
-                DICOM Viewer Coming Soon
+            <div className="detail-card">
+                <div
+                    id="dicom-viewer"
+                    style={{
+                        width: '100%',
+                        height: '600px',
+                        backgroundColor: 'black'
+                    }}
+                />
             </div>
         </div>
     );

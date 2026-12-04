@@ -48,6 +48,8 @@ function EhrApp({oktaAuth}){
         }
     ];
 
+    const notDICOM = currentPage!== 'imagingViewer';
+
     const showPatientSearch = 
         currentPage === 'dashboard' || currentPage === 'pcr' || currentPage ==='olis' || currentPage === 'dics';
 
@@ -88,99 +90,101 @@ function EhrApp({oktaAuth}){
 
     return(
         <div className= "ehr-container">
-            <Header 
-            userName = {userClaims?.name} 
-            logout = {logout}
-            notifications = {notifications.length}
-            openMessages = {openMessages}
-            hasUnreadNotifications = {hasUnreadNotifications}
-            />
+            {notDICOM &&(
+                <>
+                    <Header 
+                        userName = {userClaims?.name} 
+                        logout = {logout}
+                        notifications = {notifications.length}
+                        openMessages = {openMessages}
+                        hasUnreadNotifications = {hasUnreadNotifications}
+                    />
 
-            <br/>
-            <div className="app-layout">
-                <Sidebar
-                currentPage = {currentPage}
-                setCurrentPage = {setCurrentPage}
-                />
+                    <br/>
 
-                <div className = "content-area">
-                    {showPatientSearch &&(
-                        <>
-                        <h2>Patient Search</h2>
-                        <div className = "search-section">
-                            <input
-                            type = "text"
-                            placeholder = "Enter Health Card Number"
-                            value = {healthCardNumber}
-                            onChange = {(event) => setHealthCardNumber(event.target.value)}
-                            />
-
-                            <button
-                            onClick = {retrievePatient}
-                            disabled = {loading}>
-                                Retrieve Patient
-                            </button>
-
-                        </div>
-
-
-                        {loading &&(
-                            <p>Loading patient information...</p>
-                        )}
-                        
-                        {error && (
-                            <p>{error}</p>
-                        )}
-                        
-                        {patient && (
-                            <PatientCard patient = {patient}/>
-                        )}
-                        </>                      
-                    )}
-                    
-
-                    {patient && currentPage ==='dashboard' && (
-                        <Dashboard 
-                        patient = {patient}/>
-                    )}
-
-                    {patient && currentPage ==='pcr' && (
-                        <PcrPage patient={patient}/>
-                    )}
-
-                    {patient && currentPage ==='olis' && (
-                        <OlisPage patient={patient}/>
-                    )}
-
-                    {patient && currentPage ==='dics' && (
-                        <DicsPage 
-                            patient={patient}
-                            setCurrentPage={setCurrentPage}
-                            setSelectedStudy={setSelectedStudy}
-                        />
-                    )}
-
-                    {patient && currentPage === 'imagingViewer' && (
-                        <ImagingViewerPage
-                            patient={patient}
-                            study={selectedStudy}
+                    <div className="app-layout">
+                        <Sidebar
+                            currentPage = {currentPage}
                             setCurrentPage = {setCurrentPage}
                         />
-                    )}
 
-                    {currentPage ==='messages' && (
-                        <MessagesPage notifications = {notifications} />
-                    )}
+                        <div className = "content-area">
+                            {showPatientSearch &&(
+                                <>
+                                <h2>Patient Search</h2>
+                                <div className = "search-section">
+                                    <input
+                                    type = "text"
+                                    placeholder = "Enter Health Card Number"
+                                    value = {healthCardNumber}
+                                    onChange = {(event) => setHealthCardNumber(event.target.value)}
+                                    />
 
-                    {currentPage ==='help' && (
-                        <HelpPage />
-                    )}
-                </div>
-                
+                                    <button
+                                    onClick = {retrievePatient}
+                                    disabled = {loading}>
+                                        Retrieve Patient
+                                    </button>
 
-            </div>
-            
+                                </div>
 
+
+                                {loading &&(
+                                    <p>Loading patient information...</p>
+                                )}
+                                
+                                {error && (
+                                    <p>{error}</p>
+                                )}
+                                
+                                {patient && (
+                                    <PatientCard patient = {patient}/>
+                                )}
+                                </>                      
+                            )}
+                            
+
+                            {patient && currentPage ==='dashboard' && (
+                                <Dashboard 
+                                patient = {patient}/>
+                            )}
+
+                            {patient && currentPage ==='pcr' && (
+                                <PcrPage patient={patient}/>
+                            )}
+
+                            {patient && currentPage ==='olis' && (
+                                <OlisPage patient={patient}/>
+                            )}
+
+                            {patient && currentPage ==='dics' && (
+                                <DicsPage 
+                                    patient={patient}
+                                    setCurrentPage={setCurrentPage}
+                                    setSelectedStudy={setSelectedStudy}
+                                />
+                            )}
+
+                            {currentPage ==='messages' && (
+                                <MessagesPage notifications = {notifications} />
+                            )}
+
+                            {currentPage ==='help' && (
+                                <HelpPage />
+                            )}
+                        </div>
+                        
+                    </div>
+                </>
+            )}
+
+            {patient && currentPage === 'imagingViewer' && (
+                <ImagingViewerPage
+                    patient={patient}
+                    study={selectedStudy}
+                    setCurrentPage = {setCurrentPage}
+                />
+            )}
         </div>
     );
 }
