@@ -6,6 +6,7 @@ import Sidebar from './Sidebar';
 import PcrPage from './PcrPage';
 import OlisPage from './OlisPage';
 import DicsPage from './DicsPage';
+import ImagingViewerPage from './ImagingViewerPage';
 import MessagesPage from './MessagesPage';
 import HelpPage from './HelpPage';
 
@@ -23,6 +24,7 @@ function EhrApp({oktaAuth}){
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [currentPage, setCurrentPage] = useState('dashboard');
+    const [selectedStudy, setSelectedStudy] = useState(null);
     const [hasUnreadNotifications, setHasUnreadNotifications] = useState(true);
     
     const notifications = [
@@ -151,7 +153,19 @@ function EhrApp({oktaAuth}){
                     )}
 
                     {patient && currentPage ==='dics' && (
-                        <DicsPage patient={patient}/>
+                        <DicsPage 
+                            patient={patient}
+                            setCurrentPage={setCurrentPage}
+                            setSelectedStudy={setSelectedStudy}
+                        />
+                    )}
+
+                    {patient && currentPage === 'imagingViewer' && (
+                        <ImagingViewerPage
+                            patient={patient}
+                            study={selectedStudy}
+                            setCurrentPage = {setCurrentPage}
+                        />
                     )}
 
                     {currentPage ==='messages' && (

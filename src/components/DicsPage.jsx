@@ -2,7 +2,7 @@ import {useState, useEffect} from 'react';
 import {getDicsStudies} from '../services/dicsService';
 import {formatDate} from '../utils/dateUtils';
 
-function DicsPage({patient}){
+function DicsPage({patient, setCurrentPage, setSelectedStudy}){
     const [studies,setStudies] = useState([]);
 
     useEffect(() => {
@@ -48,7 +48,10 @@ function DicsPage({patient}){
                         {formatDate(study.studyDate)}
                     </p>
 
-                    <button>
+                    <button onClick={() => {
+                        setSelectedStudy(study);
+                        setCurrentPage('imagingViewer');
+                    }}>
                         View Images
                     </button>
                 </div>
