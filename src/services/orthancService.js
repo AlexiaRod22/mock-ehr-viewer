@@ -64,9 +64,9 @@ function mapSeries(seriesResource, instances, seriesIndex) {
 // Main func
 
 async function getMappedStudy(orthancStudyId) {
-    const targetStudyId = orthancStudyId || await getFirstStudyId();
+    const targetStudyId = orthancStudyId || await getFirstStudyId(); //from hapi otherwise take first (for testing)
     
-    if (!targetStudyId) return null; //if none or hapi doesn't respond
+    if (!targetStudyId) return null; //if no studies in orthanc
 
     const studyData = await getStudyById(targetStudyId);
 

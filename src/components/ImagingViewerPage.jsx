@@ -1,39 +1,80 @@
-import {useRef, useEffect} from 'react';
+import {useState, useRef, useEffect} from 'react';
 
 import PatientCard from './PatientCard';
 import {formatDate} from '../utils/dateUtils';
 
 import { cornerstone } from '../utils/cornerstoneSetup';
-import { getFirstInstanceUrl } from '../services/orthancService';
+import { getMappedStudy } from '../services/orthancService';
 
 function ImagingViewerPage({ patient, study, setCurrentPage }) {
 
-    const viewerRef = useRef(null);
+    const [orthancStudy, setOrthancStudy] = useState(null);
+    const [selectedSeriesIndex, setSelectedSeriesIndex] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [errorMsg, setErrorMsg] = useState('');
 
+    const viewerRef = useRef(null);
+    const dropdownRef = useRef(null);
+
+    //get the study and load it + first of the series (redo anytime study is changed)
     useEffect(() => {
         const element = viewerRef.current;
+
         if (!element) return;
 
-        // 1. Enable the HTML element for Cornerstone rendering
         cornerstone.enable(element);
 
-        // 2. Use the relative /orthanc proxy URL to avoid CORS
-        const imageId = 'wadouri:/orthanc/instances/0001ddec-1fbf720d-5706bcab-ebef54b8-80b3f34e/file';
+        async function loadStudy(){
+            try{
+                setLoading(true);
+                setErrorMsg('');
 
-        cornerstone.loadImage(imageId)
-            .then((image) => {
-                cornerstone.displayImage(element, image);
-                console.log('Image loaded');
-            })
-            .catch((error) => {
-                console.error('Cornerstone load error:', error);
-            });
+                const mappedStudy = await getMappedStudy(study?.orthancStudyId);
 
-        // 3. Clean up when leaving the page
-        return () => {
+                if(!mappedStudy || mappedStudy.series.length === 0){
+                    setErrorMsg('No DICOM series found');
+                } else{
+                    setOrthancStudy(mappedStudy);
+                    setSelectedSeriesIndex(0);
+                }
+
+            }catch (error){
+                console.error('Failed to load orthanc study:', error);
+                setErrorMsg('Unable to connect to orthanc server.');
+
+            }finally{
+                setLoading(false);
+            }
+        }
+
+        loadStudy();
+
+        return() => {
             cornerstone.disable(element);
         };
-    }, []);
+        
+    },[study]);
+
+    const currentSeries = orthancStudy?.series?.[selectedSeriesIndex] || null;
+
+        
+    //Loads the series + its first instance (runs anytime new series selected)
+    useEffect(() => {
+        const element = viewerRef.current;
+        const firstImageId = currentSeries?.imageIds?.[0];
+
+        if (!element || !firstImageId) return;
+
+        cornerstone.loadImage(firstImageId).then((image) => {
+                cornerstone.displayImage(element, image);
+            })
+            .catch((error) => {
+                console.error('Failed to render DICOM image:', error);
+                setErrorMsg('Error rendering DICOM image.');
+            });
+    }, [currentSeries]);    
+
+
 
     return (
         <div className="detail-page">
@@ -47,27 +88,74 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                 <PatientCard patient = {patient}/>
             )}
 
-            <div className="detail-card">
+            <div className="detail-card" style={{ marginBottom: '1.5rem' }}>
                 <h3>{study?.description}</h3>
 
                 <p>
-                    <strong>Modality:</strong> {study?.modality}
+                    <strong>Modality:</strong> {currentSeries?.modality || study?.modality}
                 </p>
 
                 <p>
                     <strong>Date:</strong> {formatDate(study?.studyDate)}
                 </p>
+
+                 <div className="d-flex flex-row align-items-center gap-2">
+                    <p className="mb-0">
+                        <strong>Current Series:</strong>
+                    </p>
+
+                    {!currentSeries && (
+                        <span>Loading...</span>
+                    )}
+
+                    {currentSeries && orthancStudy?.series?.length === 1 && (
+                        <span>
+                            Series {currentSeries.seriesNumber} - {currentSeries.description} ({currentSeries.imageIds.length} images)
+                        </span>
+                    )}
+
+                    {currentSeries && orthancStudy?.series?.length > 1 && (
+                        <div className="dropdown">
+                            <details ref={dropdownRef}>
+                                <summary className="series-dropdown-trigger">
+                                    <span>
+                                        Series {currentSeries.seriesNumber} - {currentSeries.description} ({currentSeries.imageIds.length} images)
+                                    </span>
+                                    <span className="series-dropdown-arrow">▼</span>
+                                </summary>
+
+                                <ul className="oh-menu-list dropdown-text text-body dropdown-menu show">
+                                    {orthancStudy.series.map((series, index) => (
+                                        <li key={series.id}>
+                                            <button
+                                                type="button"
+                                                className="dropdown-item"
+                                                onClick={() => {
+                                                    setSelectedSeriesIndex(index);
+                                                    if (dropdownRef.current) {
+                                                        dropdownRef.current.open = false;
+                                                    }
+                                                }}
+                                            >
+                                                Series {series.seriesNumber} - {series.description} ({series.imageIds.length} images)
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </details>
+                        </div>
+                    )}
+                </div>
             </div>
 
             <div className="detail-card">
-                <div
-                    ref = {viewerRef}
-                    style={{
-                        width: '100%',
-                        height: '800px',
-                        backgroundColor: 'black'
-                    }}
-                />
+                {loading &&(
+                    <p> Loading study from orthanc... </p>
+                )}
+                {errorMsg &&(
+                    <p>{errorMsg}</p>
+                )}
+                <div className = "xray-box" ref = {viewerRef} />
             </div>
         </div>
     );
