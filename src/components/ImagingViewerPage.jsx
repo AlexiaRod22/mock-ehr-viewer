@@ -9,7 +9,8 @@ import { getMappedStudy } from '../services/orthancService';
 function ImagingViewerPage({ patient, study, setCurrentPage }) {
 
     const [orthancStudy, setOrthancStudy] = useState(null);
-    const [selectedSeriesIndex, setSelectedSeriesIndex] = useState(null);
+    const [selectedSeriesIndex, setSelectedSeriesIndex] = useState(0);
+    const [currentInstanceIndex, setCurrentInstanceIndex] = useState(0);
     const [loading, setLoading] = useState(true);
     const [errorMsg, setErrorMsg] = useState('');
 
@@ -36,6 +37,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                 } else{
                     setOrthancStudy(mappedStudy);
                     setSelectedSeriesIndex(0);
+                    setCurrentInstanceIndex(0);
                 }
 
             }catch (error){
@@ -56,25 +58,59 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
     },[study]);
 
     const currentSeries = orthancStudy?.series?.[selectedSeriesIndex] || null;
-
+    const totalInstances = currentSeries?.imageIds?.length || 0;
         
-    //Loads the series + its first instance (runs anytime new series selected)
+    //Loads the series + selected instance (runs anytime new series selected or instance changes)
     useEffect(() => {
         const element = viewerRef.current;
-        const firstImageId = currentSeries?.imageIds?.[0];
 
-        if (!element || !firstImageId) return;
+        const activeImageId = currentSeries?.imageIds?.[currentInstanceIndex];
 
-        cornerstone.loadImage(firstImageId).then((image) => {
+        if (!element || !activeImageId) return;
+
+        
+        cornerstone.loadImage(activeImageId).then((image) => {
                 cornerstone.displayImage(element, image);
             })
             .catch((error) => {
                 console.error('Failed to render DICOM image:', error);
                 setErrorMsg('Error rendering DICOM image.');
             });
-    }, [currentSeries]);    
+    }, [currentSeries, currentInstanceIndex]);    
 
 
+
+    //Navigation Handlers for Instances
+    const handlePrevInstance = () => {
+        if(totalInstances <= 1) return;
+        setCurrentInstanceIndex((index) => (index > 0? index-1: totalInstances - 1));
+    };
+
+    const handleNextInstance = () => {
+        if(totalInstances <= 1) return;
+        setCurrentInstanceIndex((index) => ((index + 1) % totalInstances))
+    };
+
+    useEffect(() => {
+        const element = viewerRef.current;
+        if(!element || totalInstances <=1) return;
+
+        const onWheel = (e) => {
+            e.preventDefault(); //stops browsers auto scroll on the page so it only works on the image box
+
+            if(e.deltaY > 0){
+                handleNextInstance();
+            }else{
+                handlePrevInstance();
+            }
+        };
+
+        element.addEventListener('wheel', onWheel, {passive: false});
+
+        return () =>{
+            element.removeEventListener('wheel', onWheel);
+        };
+    }, [totalInstances]);
 
     return (
         <div className="detail-page">
@@ -110,7 +146,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
 
                     {currentSeries && orthancStudy?.series?.length === 1 && (
                         <span>
-                            Series {currentSeries.seriesNumber} - {currentSeries.description} ({currentSeries.imageIds.length} images)
+                            Series {currentSeries.seriesNumber} - {currentSeries.description}
                         </span>
                     )}
 
@@ -119,7 +155,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                             <details ref={dropdownRef}>
                                 <summary className="series-dropdown-trigger">
                                     <span>
-                                        Series {currentSeries.seriesNumber} - {currentSeries.description} ({currentSeries.imageIds.length} images)
+                                        Series {currentSeries.seriesNumber} - {currentSeries.description}
                                     </span>
                                     <span className="series-dropdown-arrow">▼</span>
                                 </summary>
@@ -132,12 +168,13 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                                                 className="dropdown-item"
                                                 onClick={() => {
                                                     setSelectedSeriesIndex(index);
+                                                    setCurrentInstanceIndex(0);
                                                     if (dropdownRef.current) {
                                                         dropdownRef.current.open = false;
                                                     }
                                                 }}
                                             >
-                                                Series {series.seriesNumber} - {series.description} ({series.imageIds.length} images)
+                                                Series {series.seriesNumber} - {series.description}
                                             </button>
                                         </li>
                                     ))}
@@ -148,14 +185,45 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                 </div>
             </div>
 
+            {/*handles the actual diagnotic imaging */}
             <div className="detail-card">
+                {/*Navigation toolbar */}
+                <div className = "viewer-toolbar"> 
+                    <button
+                        type = "button"
+                        onClick = {handlePrevInstance}
+                        disabled = {totalInstances <= 1}
+                    >
+                        ◀ Prev
+                    </button>
+
+                    <span className="slice-counter">
+                        {`Slice: ${currentInstanceIndex + 1}/${totalInstances}`}
+                    </span>
+
+                    <button
+                        type = "button"
+                        onClick = {handleNextInstance}
+                        disabled = {totalInstances <=1}
+                    >
+                        Next ▶
+                    </button>
+
+                    
+                </div>
                 {loading &&(
                     <p> Loading study from orthanc... </p>
                 )}
                 {errorMsg &&(
                     <p>{errorMsg}</p>
                 )}
-                <div className = "xray-box" ref = {viewerRef} />
+
+                {/*Where scans will show up*/}
+                <div 
+                    ref = {viewerRef}
+                    className = "image-box"
+                    style = {{cursor: totalInstances > 1 ? 'ns-resize' : 'default'}}
+                />
             </div>
         </div>
     );
