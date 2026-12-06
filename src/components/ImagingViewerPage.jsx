@@ -11,6 +11,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
     const [orthancStudy, setOrthancStudy] = useState(null);
     const [selectedSeriesIndex, setSelectedSeriesIndex] = useState(0);
     const [currentInstanceIndex, setCurrentInstanceIndex] = useState(0);
+    const [isPlaying, setIsPlaying] = useState(false);
     const [loading, setLoading] = useState(true);
     const [errorMsg, setErrorMsg] = useState('');
 
@@ -81,22 +82,38 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
 
 
     //Navigation Handlers for Instances
+    const firstInstance = () => {
+        if(totalInstances <= 1) return;
+        setIsPlaying(false);
+        setCurrentInstanceIndex(0);
+    };
+
     const handlePrevInstance = () => {
         if(totalInstances <= 1) return;
+        setIsPlaying(false);
         setCurrentInstanceIndex((index) => (index > 0? index-1: totalInstances - 1));
     };
 
     const handleNextInstance = () => {
         if(totalInstances <= 1) return;
-        setCurrentInstanceIndex((index) => ((index + 1) % totalInstances))
+        setIsPlaying(false);
+        setCurrentInstanceIndex((index) => ((index + 1) % totalInstances));
     };
 
+    const lastInstance = () => {
+        if(totalInstances <= 1) return;
+        setIsPlaying(false);
+        setCurrentInstanceIndex(totalInstances - 1);
+    };
+
+    {/*For the wheel scroll */}
     useEffect(() => {
         const element = viewerRef.current;
         if(!element || totalInstances <=1) return;
 
         const onWheel = (e) => {
             e.preventDefault(); //stops browsers auto scroll on the page so it only works on the image box
+            setIsPlaying(false);
 
             if(e.deltaY > 0){
                 handleNextInstance();
@@ -111,6 +128,16 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
             element.removeEventListener('wheel', onWheel);
         };
     }, [totalInstances]);
+
+    {/*For play/pause button */}
+    useEffect(() => {
+        if(!isPlaying || totalInstances <=1) return;
+        
+        const intervalId = setInterval(() => {
+            setCurrentInstanceIndex((index) => ((index + 1) % totalInstances))
+        }, 50);
+        return () => clearInterval(intervalId);
+    }, [isPlaying, totalInstances]);
 
     return (
         <div className="detail-page">
@@ -169,6 +196,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                                                 onClick={() => {
                                                     setSelectedSeriesIndex(index);
                                                     setCurrentInstanceIndex(0);
+                                                    setIsPlaying(false);
                                                     if (dropdownRef.current) {
                                                         dropdownRef.current.open = false;
                                                     }
@@ -189,25 +217,58 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
             <div className="detail-card">
                 {/*Navigation toolbar */}
                 <div className = "viewer-toolbar"> 
+
+                    <button
+                        type = "button"
+                        onClick = {firstInstance}
+                        disabled = {totalInstances <=1}
+                    >
+                        <i className = "fa-kit fa-oh-chevron-first"></i>
+                    </button>
+
                     <button
                         type = "button"
                         onClick = {handlePrevInstance}
                         disabled = {totalInstances <= 1}
                     >
-                        ◀ Prev
+                        <i className = "fa-light fa-chevron-left"></i>
                     </button>
 
-                    <span className="slice-counter">
-                        {`Slice: ${currentInstanceIndex + 1}/${totalInstances}`}
-                    </span>
+                    <button
+                        type="button"
+                        onClick={() => setIsPlaying(true)}
+                        disabled={totalInstances <= 1}
+                    >
+                        ▶
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setIsPlaying(false)}
+                        disabled={totalInstances <= 1}
+                    >
+                        ⏹
+                    </button>
+                    
 
                     <button
                         type = "button"
                         onClick = {handleNextInstance}
                         disabled = {totalInstances <=1}
                     >
-                        Next ▶
+                        <i className = "fa-light fa-chevron-right"></i>
                     </button>
+
+                    <button
+                        type = "button"
+                        onClick = {lastInstance}
+                        disabled = {totalInstances <=1}
+                    >
+                        <i className = "fa-kit fa-oh-chevron-last"></i>
+                    </button>
+
+                    <span className="slice-counter">
+                        {`Slice: ${currentInstanceIndex + 1}/${totalInstances}`}
+                    </span>
 
                     
                 </div>
