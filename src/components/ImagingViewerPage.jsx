@@ -106,7 +106,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
         setCurrentInstanceIndex(totalInstances - 1);
     };
 
-    {/*For the wheel scroll */}
+    //For the wheel scroll 
     useEffect(() => {
         const element = viewerRef.current;
         if(!element || totalInstances <=1) return;
@@ -129,7 +129,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
         };
     }, [totalInstances]);
 
-    {/*For play/pause button */}
+    //For play/pause button
     useEffect(() => {
         if(!isPlaying || totalInstances <=1) return;
         
@@ -138,6 +138,24 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
         }, 50);
         return () => clearInterval(intervalId);
     }, [isPlaying, totalInstances]);
+
+    //Zooming in/out + reset display
+    const handleZoom  = (scaleDelta) => {
+        const element = viewerRef.current;
+        if(!element || totalInstances === 0) return;
+
+        const viewport = cornerstone.getViewport(element);
+        viewport.scale = Math.max(0.2, viewport.scale + scaleDelta);
+        cornerstone.setViewport(element, viewport);
+    };
+
+    const handleResetView = () => {
+        const element = viewerRef.current;
+        if(!element || totalInstances === 0) return;
+
+        setIsPlaying(false);
+        cornerstone.reset(element);
+    };
 
     return (
         <div className="detail-page">
@@ -197,6 +215,9 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                                                     setSelectedSeriesIndex(index);
                                                     setCurrentInstanceIndex(0);
                                                     setIsPlaying(false);
+                                                    if (viewerRef.current) {
+                                                        cornerstone.reset(viewerRef.current);
+                                                    }
                                                     if (dropdownRef.current) {
                                                         dropdownRef.current.open = false;
                                                     }
@@ -219,11 +240,37 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                 <div className = "viewer-toolbar"> 
 
                     <button
+                        type="button"
+                        onClick={() => handleZoom(0.25)}
+                        disabled={totalInstances === 0}
+                    >
+                        <i className = "fas fa-search-plus"></i>
+                        {' '}Zoom In
+                    </button>
+                    
+                    <button
+                        type="button"
+                        onClick={() => handleZoom(-0.25)}
+                        disabled={totalInstances === 0}
+                    >
+                        <i className = "fas fa-search-minus"></i>
+                        {' '}Zoom Out
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={handleResetView}
+                        disabled={totalInstances === 0}
+                    >
+                        <i className = "fas fa-undo"></i>
+                        {' '}Reset
+                    </button>
+                    <button
                         type = "button"
                         onClick = {firstInstance}
                         disabled = {totalInstances <=1}
                     >
-                        <i className = "fa-kit fa-oh-chevron-first"></i>
+                        <i className = "fas fa-fast-backward"></i>
                     </button>
 
                     <button
@@ -231,7 +278,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                         onClick = {handlePrevInstance}
                         disabled = {totalInstances <= 1}
                     >
-                        <i className = "fa-light fa-chevron-left"></i>
+                        <i className = "fas fa-step-backward"></i>
                     </button>
 
                     <button
@@ -239,14 +286,14 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                         onClick={() => setIsPlaying(true)}
                         disabled={totalInstances <= 1}
                     >
-                        ▶
+                        <i className = "fas fa-play"></i>
                     </button>
                     <button
                         type="button"
                         onClick={() => setIsPlaying(false)}
                         disabled={totalInstances <= 1}
                     >
-                        ⏹
+                        <i className = "fas fa-stop"></i>
                     </button>
                     
 
@@ -255,7 +302,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                         onClick = {handleNextInstance}
                         disabled = {totalInstances <=1}
                     >
-                        <i className = "fa-light fa-chevron-right"></i>
+                        <i className = "fas fa-step-forward"></i>
                     </button>
 
                     <button
@@ -263,7 +310,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                         onClick = {lastInstance}
                         disabled = {totalInstances <=1}
                     >
-                        <i className = "fa-kit fa-oh-chevron-last"></i>
+                        <i className = "fas fa-fast-forward"></i>
                     </button>
 
                     <span className="slice-counter">
