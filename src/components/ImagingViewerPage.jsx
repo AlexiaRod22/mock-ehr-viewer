@@ -145,7 +145,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
         if(!element || totalInstances === 0) return;
 
         const viewport = cornerstone.getViewport(element);
-        viewport.scale = Math.max(0.2, viewport.scale + scaleDelta);
+        viewport.scale = Math.max(0.2, viewport.scale + scaleDelta); //so it doesn't go into negatives
         cornerstone.setViewport(element, viewport);
     };
 
@@ -155,6 +155,25 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
 
         setIsPlaying(false);
         cornerstone.reset(element);
+    };
+
+    //Rotation + horizontal flip
+    const handleRotation = () =>{
+        const element = viewerRef.current;
+        if(!element || totalInstances ===0) return;
+
+        const viewport = cornerstone.getViewport(element);
+        viewport.rotation = (viewport.rotation + 90) %360;
+        cornerstone.setViewport(element, viewport);
+    };
+
+    const handleHorizontalFlip = () => {
+        const element = viewerRef.current;
+        if(!element || totalInstances === 0) return;
+
+        const viewport = cornerstone.getViewport(element);
+        viewport.hflip = !viewport.hflip;
+        cornerstone.setViewport(element, viewport);
     };
 
     return (
@@ -259,10 +278,28 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
 
                     <button
                         type="button"
+                        onClick={handleRotation}
+                        disabled={totalInstances === 0}
+                    >
+                        <i className="fas fa-redo"></i>
+                        {' '}Rotate
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={handleHorizontalFlip}
+                        disabled={totalInstances === 0}
+                    >
+                        <i className="fas fa-arrows-alt-h"></i>
+                        {' '}Flip
+                    </button>
+
+                    <button
+                        type="button"
                         onClick={handleResetView}
                         disabled={totalInstances === 0}
                     >
-                        <i className = "fas fa-undo"></i>
+                        <i className = "fas fa-sync-alt"></i>
                         {' '}Reset
                     </button>
                     <button
