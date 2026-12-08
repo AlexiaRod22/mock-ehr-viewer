@@ -108,12 +108,9 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
 
     //To handle when Series Change
     const handleSelectSeries = (index) =>{
+        handleResetView();
         setSelectedSeriesIndex(index);
         setCurrentInstanceIndex(0);
-        setIsPlaying(false);
-        if(viewerRef.current){
-            cornerstone.reset(viewerRef.current);
-        }
     };
 
     //Navigation Handlers for Instances
@@ -170,12 +167,74 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
         cornerstone.setViewport(element, viewport);
     };
 
+    //For colour (brightness, body part contrast, and thermal heat)
+    const handleBrightness = (delta) => {
+        const element = viewerRef.current;
+        if (!element || totalInstances === 0) return;
+
+        const viewport = cornerstone.getViewport(element);
+        viewport.voi.windowCenter += delta;
+        cornerstone.setViewport(element, viewport);
+    };
+
+    const handlePresets = (presetName) => {
+        const element = viewerRef.current;
+        if (!element || totalInstances === 0) return;
+
+        const viewport = cornerstone.getViewport(element);
+
+        if (presetName === 'Default') {
+            const resetViewport = cornerstone.getViewport(element);
+            resetViewport.voi.windowCenter = 50;
+            resetViewport.voi.windowWidth = 500;
+            resetViewport.colormap = 'gray';
+            resetViewport.invert = false;
+
+            cornerstone.setViewport(element, resetViewport);
+            return;
+        }
+
+        const presets = {
+            Lung: { windowWidth: 1500, windowCenter: -600 },
+            Brain: { windowWidth: 80, windowCenter: 40 },
+            Bone: { windowWidth: 2000, windowCenter: 300 },
+            "Soft Tissue": { windowWidth: 400, windowCenter: 40 }
+        };
+
+        const selected = presets[presetName];
+        if (!selected) return;
+
+        viewport.voi.windowWidth = selected.windowWidth;
+        viewport.voi.windowCenter = selected.windowCenter;
+        cornerstone.setViewport(element, viewport);
+    };
+
+    const handleInvert = () =>{
+        const element = viewerRef.current;
+        if (!element || totalInstances === 0) return;
+
+        const viewport = cornerstone.getViewport(element);
+        viewport.invert = !viewport.invert;
+        cornerstone.setViewport(element, viewport);
+    };
+
+    const handleThermal = () => {
+        const element = viewerRef.current;
+        if (!element || totalInstances === 0) return;
+
+        const viewport = cornerstone.getViewport(element);
+        viewport.colormap = viewport.colormap === 'hotIron' ? 'gray' : 'hotIron';
+        cornerstone.setViewport(element, viewport);
+    };
+
+
     const handleResetView = () => {
         const element = viewerRef.current;
         if(!element || totalInstances === 0) return;
 
         setIsPlaying(false);
         cornerstone.reset(element);
+        handlePresets('Default');
     };
 
     return (
@@ -211,6 +270,11 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                     onZoomOut={() => handleZoom(-0.25)}
                     onRotate={handleRotation}
                     onFlip={handleHorizontalFlip}
+                    onBrightnessUp = {() => handleBrightness(-40)}
+                    onBrightnessDown={() => handleBrightness(40)}
+                    onSelectPreset={handlePresets}
+                    onInvert = {handleInvert}
+                    onThermal={handleThermal}
                     onReset={handleResetView}
                 />
                 {loading && <p> Loading study from orthanc... </p>}

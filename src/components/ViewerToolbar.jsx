@@ -1,8 +1,23 @@
-function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onTogglePlay,
-    onFirst, onPrev, onNext, onLast, onZoomIn, onZoomOut, onRotate, onFlip, onReset }) {
+import {useRef, useState} from 'react';
 
+function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onTogglePlay,
+    onFirst, onPrev, onNext, onLast, onZoomIn, onZoomOut, onRotate, onFlip,
+    onBrightnessUp, onBrightnessDown, onSelectPreset, onInvert, onThermal, onReset }) {
+    
     const hasMultiple = totalInstances > 1;
     const hasImage = totalInstances > 0;
+    
+    const [presetSelected, setPresetSelected] = useState('Default');
+    const presetDropdownRef = useRef(null);
+    const presetNameList = ['Default', 'Lung', 'Brain', 'Bone', 'Soft Tissue' ]  
+
+    const handlePresetClick = (presetName) => {
+        onSelectPreset(presetName);
+        if (presetDropdownRef.current) {
+            presetDropdownRef.current.open = false;
+        }
+        setPresetSelected(presetName);
+    };
 
     return (
         <div className="viewer-toolbar">
@@ -48,7 +63,49 @@ function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onToggl
                 <i className="fas fa-arrows-alt-h"></i> Flip
             </button>
 
-            <button type="button" onClick={onReset} disabled={!hasImage}>
+            <button type="button" onClick={onBrightnessDown} disabled={!hasImage}>
+                <i className="fas fa-sun"></i> -
+            </button>
+
+            <button type="button" onClick={onBrightnessUp} disabled={!hasImage}>
+                <i className="fas fa-sun"></i> +
+            </button>
+
+            {hasImage && (
+                <div className = "dropdown">
+                    <details ref={presetDropdownRef}>
+                        <summary className="btn btn-primary dropdown-toggle" style={{ padding: '0.4rem 0.85rem', fontSize: '0.9rem' }}>
+                            <i className="fas fa-sliders-h"></i> 
+                            {' '}{presetSelected}
+                        </summary>
+
+                        <ul className="oh-menu-list dropdown-text text-body dropdown-menu show">
+                            {presetNameList.map((name, index) => (
+                                    <li key={index}>
+                                        <button
+                                            type="button"
+                                            className="dropdown-item"
+                                            onClick={() => handlePresetClick(name)}
+                                        >
+                                            {name}
+                                        </button>
+                                    </li>
+                                ))}
+                            
+                        </ul>
+                    </details>
+                </div>
+            )}
+            
+            <button type="button" onClick={onInvert} disabled={!hasImage}>
+                <i className="fas fa-adjust"></i> Invert
+            </button>
+
+            <button type="button" onClick={onThermal} disabled={!hasImage}>
+                <i className="fas fa-fire"></i> Thermal
+            </button>
+
+            <button type="button" onClick={() => {onReset(); setPresetSelected('Default');}} disabled={!hasImage}>
                 <i className="fas fa-sync-alt"></i> Reset
             </button>
         </div>
