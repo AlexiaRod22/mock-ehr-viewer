@@ -64,11 +64,10 @@ function mapSeries(seriesResource, instances, seriesIndex) {
 // Main func
 
 async function getMappedStudy(orthancStudyId) {
-    const targetStudyId = orthancStudyId || await getFirstStudyId(); //from hapi otherwise take first (for testing)
     
-    if (!targetStudyId) return null; //if no studies in orthanc
+    if (!orthancStudyId) return null; //if no studies in orthanc
 
-    const studyData = await getStudyById(targetStudyId);
+    const studyData = await getStudyById(orthancStudyId);
 
     const seriesList = await Promise.all(
         studyData.Series.map(async (seriesId, index) => {
@@ -81,7 +80,7 @@ async function getMappedStudy(orthancStudyId) {
     seriesList.sort((a, b) => parseInt(a.seriesNumber, 10) - parseInt(b.seriesNumber, 10));
 
     return {
-        id: targetStudyId,
+        id: orthancStudyId,
         description: studyData.MainDicomTags?.StudyDescription || 'DICOM Study',
         series: seriesList
     };

@@ -65,6 +65,8 @@ function mapImagingStudies(imagingStudyResource){
     return{
         studyId: imagingStudyResource.id,
 
+        orthancStudyId: imagingStudyResource.identifier?.[0]?.value,
+
         description: imagingStudyResource.description,
         
         modality: imagingStudyResource.series?.[0]?.modality?.display,

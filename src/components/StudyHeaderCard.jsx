@@ -30,7 +30,7 @@ function StudyHeaderCard({study, orthancStudy, currentSeries, handleSelectSeries
                 </p>
 
                 {!currentSeries && (
-                    <span>Loading...</span>
+                    <span></span>
                 )}
 
                 {currentSeries && seriesList.length === 1 && (

@@ -40,7 +40,8 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                 const mappedStudy = await getMappedStudy(study?.orthancStudyId);
 
                 if(!mappedStudy || mappedStudy.series.length === 0){
-                    setErrorMsg('No DICOM series found');
+                    setLoading(false);
+                    setErrorMsg('No DICOM series found');     
                 } else{
                     setOrthancStudy(mappedStudy);
                     setSelectedSeriesIndex(0);
@@ -321,6 +322,9 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                 handleSelectSeries = {handleSelectSeries}
             />
 
+                {loading && <p> Loading study from orthanc... </p>}
+                {errorMsg && <h3 className = "error">{errorMsg}</h3>}
+
             <div>
                 <ViewerToolbar
                     currentInstanceIndex = {currentInstanceIndex}
@@ -344,9 +348,8 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                     onSelectColormap={handleColormap}
                     onReset={handleResetView}
                 />
-                {loading && <p> Loading study from orthanc... </p>}
-                {errorMsg && <p>{errorMsg}</p>}
-
+                
+                
                 {/*Where scans will show up*/}
                 <div
                     className="viewer-canvas-wrapper"
