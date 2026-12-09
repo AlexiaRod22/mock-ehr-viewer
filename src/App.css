@@ -335,10 +335,13 @@ details[open] .series-dropdown-arrow {
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  margin-bottom: 1rem;
   background-color: var(--border-color-light);
   border: 1px solid var(--border-color);
   border-radius: 4px;
+}
+
+.slice-counter{
+  text-align: left;
 }
 
 .viewer-toolbar button {
@@ -358,4 +361,39 @@ details[open] .series-dropdown-arrow {
   justify-content: center;
   align-items: center;
   display: flex;
+}
+
+.viewer-canvas-wrapper {
+  position: relative;
+  width: 100%;
+  background-color: black;
+  overflow: hidden;
+  user-select: none;
+}
+
+.viewer-writing {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: white;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  padding: 16px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.viewer-writing-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.viewer-writing-row.bottom {
+  align-items: flex-end;
+}
+
+.viewer-writing-right {
+  text-align: right;
 }

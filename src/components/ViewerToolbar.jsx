@@ -25,7 +25,7 @@ function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onToggl
             <span className="slice-counter">
                 {hasImage ? `Slice: ${currentInstanceIndex + 1}/${totalInstances}` : 'Slice: 0/0'}
             </span>
-
+            
             <button type="button" onClick={onFirst} disabled={!hasMultiple}>
                 <i className="fas fa-fast-backward"></i>
             </button>

@@ -3,6 +3,7 @@ import {useState, useRef, useEffect} from 'react';
 import PatientCard from './PatientCard';
 import StudyHeaderCard from './StudyHeaderCard';
 import ViewerToolbar from './ViewerToolbar';
+import ViewerOverlay from './ViewerOverlay';
 
 import { cornerstone } from '../utils/cornerstoneSetup';
 import { getMappedStudy } from '../services/orthancService';
@@ -15,8 +16,11 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
     const [isPlaying, setIsPlaying] = useState(false);
     const [loading, setLoading] = useState(true);
     const [errorMsg, setErrorMsg] = useState('');
+    const [viewportInfo, setViewportInfo] = useState({scale: 1, windowWidth: 0, windowCenter: 0});
 
     const viewerRef = useRef(null);
+    const isDraggingRef = useRef(false);
+    const lastMousePosRef = useRef({x:0, y:0});
 
     //get the study and load it + first of the series (redo anytime study is changed)
     useEffect(() => {
@@ -72,8 +76,18 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                 console.error('Failed to render DICOM image:', error);
                 setErrorMsg('Error rendering DICOM image.');
             });
+        syncViewportInfo();
     }, [currentSeries, currentInstanceIndex]);    
 
+    //For play/pause button
+    useEffect(() => {
+        if(!isPlaying || totalInstances <=1) return;
+        
+        const intervalId = setInterval(() => {
+            setCurrentInstanceIndex((index) => ((index + 1) % totalInstances))
+        }, 50);
+        return () => clearInterval(intervalId);
+    }, [isPlaying, totalInstances]);
 
     //For the wheel scroll 
     useEffect(() => {
@@ -95,22 +109,47 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
 
         return () => element.removeEventListener('wheel', onWheel);
     }, [totalInstances]);
+    
+    const handleMouseDown = (e) => {
+        if (totalInstances === 0) return;
+        isDraggingRef.current = true;
+        lastMousePosRef.current = { x: e.clientX, y: e.clientY };
+    };
 
-    //For play/pause button
-    useEffect(() => {
-        if(!isPlaying || totalInstances <=1) return;
-        
-        const intervalId = setInterval(() => {
-            setCurrentInstanceIndex((index) => ((index + 1) % totalInstances))
-        }, 50);
-        return () => clearInterval(intervalId);
-    }, [isPlaying, totalInstances]);
+    const handleMouseMove = (e) => {
+        if (!isDraggingRef.current || !viewerRef.current) return;
 
+        const deltaX = e.clientX - lastMousePosRef.current.x;
+        const deltaY = e.clientY - lastMousePosRef.current.y;
+        lastMousePosRef.current = { x: e.clientX, y: e.clientY };
+
+        const viewport = cornerstone.getViewport(viewerRef.current);
+        // Divide by viewport.scale so dragging tracks 1:1 with cursor at any zoom level
+        viewport.translation.x += deltaX / viewport.scale;
+        viewport.translation.y += deltaY / viewport.scale;
+        cornerstone.setViewport(viewerRef.current, viewport);
+    };
+
+    const handleMouseUpOrLeave = () => {
+        isDraggingRef.current = false;
+    };
+    
     //To handle when Series Change
     const handleSelectSeries = (index) =>{
         handleResetView();
         setSelectedSeriesIndex(index);
         setCurrentInstanceIndex(0);
+    };
+    
+    //helper for viewport info
+    const syncViewportInfo = () => {
+        const element = viewerRef.current;
+        if (!element || totalInstances === 0) return;
+
+        const viewport = cornerstone.getViewport(element);
+        if (viewport) {
+            setViewportInfo({scale: viewport.scale, windowWidth: viewport.voi.windowWidth, windowCenter: viewport.voi.windowCenter});
+        }
     };
 
     //Navigation Handlers for Instances
@@ -146,6 +185,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
         const viewport = cornerstone.getViewport(element);
         viewport.scale = Math.max(0.2, viewport.scale + scaleDelta); //so it doesn't go into negatives
         cornerstone.setViewport(element, viewport);
+        syncViewportInfo();
     };
 
     //Rotation + horizontal flip
@@ -175,6 +215,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
         const viewport = cornerstone.getViewport(element);
         viewport.voi.windowCenter += delta;
         cornerstone.setViewport(element, viewport);
+        syncViewportInfo();
     };
 
     const handlePresets = (presetName) => {
@@ -207,6 +248,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
         viewport.voi.windowWidth = selected.windowWidth;
         viewport.voi.windowCenter = selected.windowCenter;
         cornerstone.setViewport(element, viewport);
+        syncViewportInfo();
     };
 
     const handleInvert = () =>{
@@ -235,6 +277,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
         setIsPlaying(false);
         cornerstone.reset(element);
         handlePresets('Default');
+        syncViewportInfo();
     };
 
     return (
@@ -256,7 +299,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                 handleSelectSeries = {handleSelectSeries}
             />
 
-            <div className="detail-card">
+            <div>
                 <ViewerToolbar
                     currentInstanceIndex = {currentInstanceIndex}
                     totalInstances = {totalInstances}
@@ -266,8 +309,8 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                     onPrev = {handlePrevInstance}
                     onNext={handleNextInstance}
                     onLast={handleLastInstance}
-                    onZoomIn={() => handleZoom(0.25)}
-                    onZoomOut={() => handleZoom(-0.25)}
+                    onZoomIn={() => handleZoom(0.10)}
+                    onZoomOut={() => handleZoom(-0.10)}
                     onRotate={handleRotation}
                     onFlip={handleHorizontalFlip}
                     onBrightnessUp = {() => handleBrightness(-40)}
@@ -281,11 +324,30 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                 {errorMsg && <p>{errorMsg}</p>}
 
                 {/*Where scans will show up*/}
-                <div 
-                    ref = {viewerRef}
-                    className = "image-box"
-                    style = {{cursor: totalInstances > 1 ? 'ns-resize' : 'default'}}
-                />
+                <div
+                    className="viewer-canvas-wrapper"
+                    onMouseDown={handleMouseDown}
+                    onMouseMove={handleMouseMove}
+                    onMouseUp={handleMouseUpOrLeave}
+                    onMouseLeave={handleMouseUpOrLeave}
+                >
+                    <div 
+                        ref = {viewerRef}
+                        className = "image-box"
+                        style = {{cursor: totalInstances > 0 ? 'grab' : 'default'}}
+                    />
+
+                    <ViewerOverlay
+                        patient = {patient}
+                        study = {study}
+                        currentSeries = {currentSeries}
+                        currentInstanceIndex = {currentInstanceIndex}
+                        totalInstances = {totalInstances}
+                        viewportInfo = {viewportInfo}
+                    />
+
+                </div>
+                
             </div>
         </div>
     );
