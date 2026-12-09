@@ -399,3 +399,14 @@ details[open] .series-dropdown-arrow {
 .viewer-writing-right {
   text-align: right;
 }
+
+.magnifier-lens {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border: 2px solid var(--oh-primary);
+  pointer-events: auto;
+  cursor: move;
+  z-index: 10;
+  background-color: black;
+}

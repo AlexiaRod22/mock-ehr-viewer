@@ -1,7 +1,7 @@
 import {useRef, useState} from 'react';
 
 function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onTogglePlay,
-    onFirst, onPrev, onNext, onLast, onZoomIn, onZoomOut, onRotate, onFlip,
+    onFirst, onPrev, onNext, onLast, onZoomIn, onZoomOut, onToggleMagnifier, isMagnifierActive, onRotate, onFlip,
     onBrightnessUp, onBrightnessDown, onSelectPreset, onInvert, onSelectColormap, onReset }) {
     
     const hasMultiple = totalInstances > 1;
@@ -75,6 +75,11 @@ function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onToggl
                 <i className="fas fa-search-minus"></i> Zoom Out
             </button>
 
+            <button type="button" onClick={onToggleMagnifier} disabled={!hasImage} style={isMagnifierActive ? { backgroundColor: 'var(--oh-blue-hover)' } : undefined}
+            >
+                <i className="fas fa-search"></i> Magnifier
+            </button>
+
             <button type="button" onClick={onRotate} disabled={!hasImage}>
                 <i className="fas fa-redo"></i> Rotate
             </button>
@@ -117,10 +122,6 @@ function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onToggl
                     </details>
                 </div>
             )}
-            
-            <button type="button" onClick={onInvert} disabled={!hasImage}>
-                <i className="fas fa-adjust"></i> Invert
-            </button>
 
 
             {/*LUT colors dropdown */}
@@ -148,6 +149,10 @@ function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onToggl
                     </details>
                 </div>
             )}
+
+            <button type="button" onClick={onInvert} disabled={!hasImage}>
+                <i className="fas fa-adjust"></i> Invert
+            </button>
 
             <button type="button" onClick={() => {onReset(); setPresetSelected('Default'); setLutSelected('Grayscale')}} disabled={!hasImage}>
                 <i className="fas fa-sync-alt"></i> Reset

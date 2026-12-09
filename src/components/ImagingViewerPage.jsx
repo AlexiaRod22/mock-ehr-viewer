@@ -4,6 +4,7 @@ import PatientCard from './PatientCard';
 import StudyHeaderCard from './StudyHeaderCard';
 import ViewerToolbar from './ViewerToolbar';
 import ViewerOverlay from './ViewerOverlay';
+import MagnifierLens from './MagnifierLens';
 
 import { cornerstone } from '../utils/cornerstoneSetup';
 import { getMappedStudy } from '../services/orthancService';
@@ -17,6 +18,8 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
     const [loading, setLoading] = useState(true);
     const [errorMsg, setErrorMsg] = useState('');
     const [viewportInfo, setViewportInfo] = useState({scale: 1, windowWidth: 0, windowCenter: 0});
+    const [isMagnifierActive, setIsMagnifierActive] = useState(false);
+    const [lensPos, setLensPos] = useState(null);
 
     const viewerRef = useRef(null);
     const isDraggingRef = useRef(false);
@@ -124,7 +127,6 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
         lastMousePosRef.current = { x: e.clientX, y: e.clientY };
 
         const viewport = cornerstone.getViewport(viewerRef.current);
-        // Divide by viewport.scale so dragging tracks 1:1 with cursor at any zoom level
         viewport.translation.x += deltaX / viewport.scale;
         viewport.translation.y += deltaY / viewport.scale;
         cornerstone.setViewport(viewerRef.current, viewport);
@@ -132,6 +134,19 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
 
     const handleMouseUpOrLeave = () => {
         isDraggingRef.current = false;
+    };
+
+    const handleToggleMagnifier = () => {
+        setIsMagnifierActive((prev) => {
+            const nextState = !prev;
+            if (nextState && viewerRef.current) {
+                const rect = viewerRef.current.getBoundingClientRect();
+                setLensPos({ x: rect.width / 2, y: rect.height / 2 });
+            } else {
+                setLensPos(null);
+            }
+            return nextState;
+        });
     };
     
     //To handle when Series Change
@@ -228,7 +243,6 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
             const resetViewport = cornerstone.getViewport(element);
             resetViewport.voi.windowCenter = 50;
             resetViewport.voi.windowWidth = 500;
-            resetViewport.colormap = 'gray';
             resetViewport.invert = false;
 
             cornerstone.setViewport(element, resetViewport);
@@ -280,8 +294,11 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
         if(!element || totalInstances === 0) return;
 
         setIsPlaying(false);
+        setIsMagnifierActive(false);
+        setLensPos(null);
         cornerstone.reset(element);
         handlePresets('Default');
+        handleColormap('gray')
         syncViewportInfo();
     };
 
@@ -316,6 +333,8 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                     onLast={handleLastInstance}
                     onZoomIn={() => handleZoom(0.10)}
                     onZoomOut={() => handleZoom(-0.10)}
+                    isMagnifierActive={isMagnifierActive}
+                    onToggleMagnifier={handleToggleMagnifier}
                     onRotate={handleRotation}
                     onFlip={handleHorizontalFlip}
                     onBrightnessUp = {() => handleBrightness(-40)}
@@ -336,6 +355,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                     onMouseUp={handleMouseUpOrLeave}
                     onMouseLeave={handleMouseUpOrLeave}
                 >
+                    
                     <div 
                         ref = {viewerRef}
                         className = "image-box"
@@ -349,6 +369,14 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                         currentInstanceIndex = {currentInstanceIndex}
                         totalInstances = {totalInstances}
                         viewportInfo = {viewportInfo}
+                    />
+
+                    <MagnifierLens
+                        isActive={isMagnifierActive}
+                        viewerRef={viewerRef}
+                        lensPos={lensPos}
+                        onDragLens={setLensPos}
+                        currentInstanceIndex={currentInstanceIndex}
                     />
 
                 </div>
