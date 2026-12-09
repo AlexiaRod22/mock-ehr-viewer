@@ -232,14 +232,19 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
             resetViewport.invert = false;
 
             cornerstone.setViewport(element, resetViewport);
+            syncViewportInfo();
             return;
         }
 
         const presets = {
             Lung: { windowWidth: 1500, windowCenter: -600 },
             Brain: { windowWidth: 80, windowCenter: 40 },
+            Stroke: {windowWidth: 40, windowCenter: 40},
+            Subdural: { windowWidth: 200, windowCenter: 75 },
             Bone: { windowWidth: 2000, windowCenter: 300 },
-            "Soft Tissue": { windowWidth: 400, windowCenter: 40 }
+            "Soft Tissue": { windowWidth: 400, windowCenter: 40 },
+            Abdomen: { windowWidth: 350, windowCenter: 50 },
+            Mediastinum: { windowWidth: 350, windowCenter: 50 }
         };
 
         const selected = presets[presetName];
@@ -260,12 +265,12 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
         cornerstone.setViewport(element, viewport);
     };
 
-    const handleThermal = () => {
+    const handleColormap = (colormapId) => {
         const element = viewerRef.current;
         if (!element || totalInstances === 0) return;
 
         const viewport = cornerstone.getViewport(element);
-        viewport.colormap = viewport.colormap === 'hotIron' ? 'gray' : 'hotIron';
+        viewport.colormap = colormapId;
         cornerstone.setViewport(element, viewport);
     };
 
@@ -317,7 +322,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
                     onBrightnessDown={() => handleBrightness(40)}
                     onSelectPreset={handlePresets}
                     onInvert = {handleInvert}
-                    onThermal={handleThermal}
+                    onSelectColormap={handleColormap}
                     onReset={handleResetView}
                 />
                 {loading && <p> Loading study from orthanc... </p>}

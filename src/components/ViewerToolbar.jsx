@@ -2,14 +2,26 @@ import {useRef, useState} from 'react';
 
 function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onTogglePlay,
     onFirst, onPrev, onNext, onLast, onZoomIn, onZoomOut, onRotate, onFlip,
-    onBrightnessUp, onBrightnessDown, onSelectPreset, onInvert, onThermal, onReset }) {
+    onBrightnessUp, onBrightnessDown, onSelectPreset, onInvert, onSelectColormap, onReset }) {
     
     const hasMultiple = totalInstances > 1;
     const hasImage = totalInstances > 0;
     
     const [presetSelected, setPresetSelected] = useState('Default');
+    const [lutSelected, setLutSelected] = useState('Grayscale');
+
     const presetDropdownRef = useRef(null);
-    const presetNameList = ['Default', 'Lung', 'Brain', 'Bone', 'Soft Tissue' ]  
+    const lutDropdownRef = useRef(null);
+
+    const presetOptions = ['Default', 'Lung', 'Brain', 'Stroke', 'Subdural', 'Bone', 'Soft Tissue', 'Abdomen', 'Mediastinum' ];
+    const lutOptions = [
+        { label: 'Grayscale', id: 'gray' },
+        { label: 'Hot Iron (Thermal)', id: 'hotIron' },
+        { label: 'Jet (Thermal)', id: 'jet' },
+        { label: 'PET', id: 'pet' },
+        { label: 'HSV', id: 'hsv' },
+        { label: 'Spectral', id: 'spectral' }
+    ];  
 
     const handlePresetClick = (presetName) => {
         onSelectPreset(presetName);
@@ -18,6 +30,14 @@ function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onToggl
         }
         setPresetSelected(presetName);
     };
+
+    const handleLutClick = (lut) => {
+        onSelectColormap(lut.id);
+        if(lutDropdownRef.current){
+            lutDropdownRef.current.open = false;
+        }
+        setLutSelected(lut.label)
+    }
 
     return (
         <div className="viewer-toolbar">
@@ -71,6 +91,7 @@ function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onToggl
                 <i className="fas fa-sun"></i> +
             </button>
 
+            {/*Body part preset Dropdown */}
             {hasImage && (
                 <div className = "dropdown">
                     <details ref={presetDropdownRef}>
@@ -80,7 +101,7 @@ function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onToggl
                         </summary>
 
                         <ul className="oh-menu-list dropdown-text text-body dropdown-menu show">
-                            {presetNameList.map((name, index) => (
+                            {presetOptions.map((name, index) => (
                                     <li key={index}>
                                         <button
                                             type="button"
@@ -101,11 +122,34 @@ function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onToggl
                 <i className="fas fa-adjust"></i> Invert
             </button>
 
-            <button type="button" onClick={onThermal} disabled={!hasImage}>
-                <i className="fas fa-fire"></i> Thermal
-            </button>
 
-            <button type="button" onClick={() => {onReset(); setPresetSelected('Default');}} disabled={!hasImage}>
+            {/*LUT colors dropdown */}
+            {hasImage && (
+                <div className="dropdown">
+                    <details ref={lutDropdownRef}>
+                        <summary className="btn btn-primary dropdown-toggle" style={{ padding: '0.4rem 0.85rem', fontSize: '0.9rem' }}>
+                            <i className="fas fa-palette"></i>
+                            {' '}{lutSelected}
+                        </summary>
+
+                        <ul className="oh-menu-list dropdown-text text-body dropdown-menu show">
+                            {lutOptions.map((lut) => (
+                                <li key={lut.id}>
+                                    <button
+                                        type="button"
+                                        className="dropdown-item"
+                                        onClick={() => handleLutClick(lut)}
+                                    >
+                                        {lut.label}
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </details>
+                </div>
+            )}
+
+            <button type="button" onClick={() => {onReset(); setPresetSelected('Default'); setLutSelected('Grayscale')}} disabled={!hasImage}>
                 <i className="fas fa-sync-alt"></i> Reset
             </button>
         </div>

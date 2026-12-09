@@ -27,13 +27,13 @@ function ViewerOverlay({ patient, study, currentSeries, currentInstanceIndex, to
             <div className="viewer-writing-row bottom">
                 <div>
                     <div>Image: {currentInstanceIndex + 1} / {totalInstances}</div>
+                    <div>Zoom: {Math.round((viewportInfo?.scale || 1) * 100)}%</div>
                 </div>
 
                 <div className="viewer-writing-right">
-                    <div>Zoom: {Math.round((viewportInfo?.scale || 1) * 100)}%</div>
-                    <div>
-                        Window/Level: {Math.round(viewportInfo?.windowCenter ?? 0)} / WindowWidth: {Math.round(viewportInfo?.windowWidth ?? 0)}
-                    </div>
+                    
+                    <div> Window/Level: {Math.round(viewportInfo?.windowCenter ?? 0)} </div>
+                    <div>WindowWidth: {Math.round(viewportInfo?.windowWidth ?? 0)}</div>
                 </div>
             </div>
         </div>

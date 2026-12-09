@@ -342,6 +342,8 @@ details[open] .series-dropdown-arrow {
 
 .slice-counter{
   text-align: left;
+  min-width: 135px;
+  margin-right: 0.25rem
 }
 
 .viewer-toolbar button {
