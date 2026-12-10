@@ -3,7 +3,7 @@ function Header({userName, logout, notifications, openMessages, hasUnreadNotific
         <header className = "oh-header">
                 <div className = "header-left">
                     <a className = "navbar-brand"> Ontario Health </a>
-                    <a className = "app-title" > EMR Viewer </a>
+                    <a className = "app-title" > EHR Viewer </a>
                 </div>
 
                 <ul className="nav">

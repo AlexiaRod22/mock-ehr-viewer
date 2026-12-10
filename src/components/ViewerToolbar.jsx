@@ -1,6 +1,6 @@
-import {useRef, useState} from 'react';
+import {useRef, useState, useEffect} from 'react';
 
-function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onTogglePlay,
+function ViewerToolbar({selectedSeriesIndex, currentInstanceIndex, totalInstances, isPlaying, onTogglePlay,
     onFirst, onPrev, onNext, onLast, onZoomIn, onZoomOut, onToggleMagnifier, isMagnifierActive, onRotate, onFlip,
     onBrightnessUp, onBrightnessDown, onSelectPreset, onInvert, onSelectColormap, onReset }) {
     
@@ -23,6 +23,25 @@ function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onToggl
         { label: 'Spectral', id: 'spectral' }
     ];  
 
+    useEffect(() => {
+        setPresetSelected('Default');
+        setLutSelected('Grayscale');
+    }, [selectedSeriesIndex]);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (presetDropdownRef.current && !presetDropdownRef.current.contains(event.target)) {
+                presetDropdownRef.current.open = false;
+            }
+            if (lutDropdownRef.current && !lutDropdownRef.current.contains(event.target)) {
+                lutDropdownRef.current.open = false;
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
     const handlePresetClick = (presetName) => {
         onSelectPreset(presetName);
         if (presetDropdownRef.current) {
@@ -38,6 +57,8 @@ function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onToggl
         }
         setLutSelected(lut.label)
     }
+
+
 
     return (
         <div className="viewer-toolbar">

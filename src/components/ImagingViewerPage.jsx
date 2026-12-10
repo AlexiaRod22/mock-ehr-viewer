@@ -241,19 +241,14 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
         const viewport = cornerstone.getViewport(element);
 
         if (presetName === 'Default') {
-            const resetViewport = cornerstone.getViewport(element);
-            resetViewport.voi.windowCenter = 50;
-            resetViewport.voi.windowWidth = 500;
-            resetViewport.invert = false;
-
-            cornerstone.setViewport(element, resetViewport);
+            cornerstone.reset(element);
             syncViewportInfo();
             return;
         }
 
         const presets = {
             Lung: { windowWidth: 1500, windowCenter: -600 },
-            Brain: { windowWidth: 80, windowCenter: 40 },
+            Brain: { windowWidth: 80, windowCenter: 440 },
             Stroke: {windowWidth: 40, windowCenter: 40},
             Subdural: { windowWidth: 200, windowCenter: 75 },
             Bone: { windowWidth: 2000, windowCenter: 300 },
@@ -298,8 +293,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
         setIsMagnifierActive(false);
         setLensPos(null);
         cornerstone.reset(element);
-        handlePresets('Default');
-        handleColormap('gray')
+        handleColormap('gray');
         syncViewportInfo();
     };
 
@@ -327,6 +321,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
 
             <div>
                 <ViewerToolbar
+                    selectedSeriesIndex = {selectedSeriesIndex}
                     currentInstanceIndex = {currentInstanceIndex}
                     totalInstances = {totalInstances}
                     isPlaying = {isPlaying}

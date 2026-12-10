@@ -86,4 +86,16 @@ async function getMappedStudy(orthancStudyId) {
     };
 }
 
-export { getFirstStudyId, getStudyById, getSeriesById, getInstancesBySeriesId, getMappedStudy};
+//helper func
+async function getSeriesCount(orthancStudyId) {
+    if (!orthancStudyId) return 0;
+    try {
+        const studyData = await getStudyById(orthancStudyId);
+        return studyData?.Series?.length || 0;
+    } catch (error) {
+        console.error(`Failed to get series count for ${orthancStudyId}:`, error);
+        return 0;
+    }
+}
+
+export { getFirstStudyId, getStudyById, getSeriesById, getInstancesBySeriesId, getMappedStudy, getSeriesCount};

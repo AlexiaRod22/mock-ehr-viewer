@@ -17,7 +17,7 @@ function ViewerOverlay({ patient, study, currentSeries, currentInstanceIndex, to
 
                 <div className="viewer-writing-right">
                     <div>{study.description || 'Imaging Study'}</div>
-                    <div>Modality: {currentSeries.modality}</div>
+                    <div>Modality: {study.modality}</div>
                     <div>{currentSeries ? `Series ${currentSeries.seriesNumber}: ${currentSeries.description}` : ''}</div>
                     <div>{formatDate(study.studyDate)}</div>
                 </div>

@@ -1,9 +1,20 @@
-import { useRef } from 'react';
+import { useRef, useEffect } from 'react';
 import { formatDate } from '../utils/dateUtils';
 
 function StudyHeaderCard({study, orthancStudy, currentSeries, handleSelectSeries}) {
     const dropdownRef = useRef(null);
     const seriesList = orthancStudy?.series || [];
+    
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                dropdownRef.current.open = false;
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
 
     const handleSeriesClick = (index) => {
         handleSelectSeries(index);
@@ -12,16 +23,15 @@ function StudyHeaderCard({study, orthancStudy, currentSeries, handleSelectSeries
         }
     };
 
+
     return (
         <div className="detail-card" style={{ marginBottom: '1.5rem' }}>
-            <h3>{study?.description || orthancStudy?.description || 'Imaging Study'}</h3>
+            <h3>{study?.description|| 'Imaging Study'}</h3>
 
             <p>
-                <strong>Modality:</strong> {currentSeries?.modality || study?.modality}
-            </p>
-
-            <p>
-                <strong>Date:</strong> {formatDate(study?.studyDate)}
+                <strong>Number of Series:</strong>
+                {' '}
+                {study.seriesCount ?? 0}
             </p>
 
             <div className="d-flex flex-row align-items-center gap-2">
@@ -66,6 +76,15 @@ function StudyHeaderCard({study, orthancStudy, currentSeries, handleSelectSeries
                     </div>
                 )}
             </div>
+            
+            <p>{' '}</p>
+            <p>
+                <strong>Modality:</strong> {study?.modality}
+            </p>
+
+            <p>
+                <strong>Date:</strong> {formatDate(study?.studyDate)}
+            </p>
         </div>
     );
 }

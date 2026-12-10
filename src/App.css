@@ -149,6 +149,9 @@ body{
 
 .content-area{
   flex: 1;
+  justify-content: center;
+  align-items:center;
+  text-align: center;
 }
 .search-section{
   display: flex;

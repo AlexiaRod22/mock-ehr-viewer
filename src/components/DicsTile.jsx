@@ -35,9 +35,9 @@ function DicsTile({patient}){
                     </strong>
 
                     <p>
-                        Description:
+                        Number of Series:
                         {' '}
-                        {study.seriesDescription}
+                        {study.seriesCount ?? 0}
                     </p>
 
                     <p>
