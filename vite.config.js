@@ -11,6 +11,10 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/orthanc/, ''),
       },
+      '/fhir': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
     },
   },
 });

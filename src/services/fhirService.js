@@ -1,4 +1,4 @@
-const FHIR_BASE_URL = 'http://localhost:8080/fhir';
+const FHIR_BASE_URL = '/fhir';
 
 
 async function getPatientByIdentifier(identifier){
