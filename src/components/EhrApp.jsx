@@ -15,9 +15,11 @@ import Dashboard from './Dashboard';
 
 import {getPatientByIdentifier, mapPatient} from '../services/fhirService';
 
-function EhrApp({oktaAuth}){
+function EhrApp({oktaAuth, demoUser, demoLogout}){
     const {authState} = useOktaAuth();
+
     const userClaims = authState?.idToken?.claims;
+    const displayUserName = userClaims?.name || demoUser?.name;
 
     const [healthCardNumber,setHealthCardNumber] = useState('');
     const [patient, setPatient] = useState(null);
@@ -84,7 +86,11 @@ function EhrApp({oktaAuth}){
         setError('');
         setHealthCardNumber('');
 
-        await oktaAuth.signOut();
+        if (demoUser && demoLogout) {
+            demoLogout();
+        } else {
+            await oktaAuth.signOut();
+        }
     }
 
 
@@ -93,7 +99,7 @@ function EhrApp({oktaAuth}){
             {notDICOM &&(
                 <>
                     <Header 
-                        userName = {userClaims?.name} 
+                        userName = {displayUserName} 
                         logout = {logout}
                         notifications = {notifications.length}
                         openMessages = {openMessages}

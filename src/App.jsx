@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {Routes, Route} from 'react-router-dom';
 import LoginCallback from './components/LoginCallback';
 import EhrApp from './components/EhrApp';
@@ -10,11 +11,24 @@ import './App.css';
 
 function App(){
   const {oktaAuth, authState} = useOktaAuth();
-
+  const [demoUser, setDemoUser] = useState(null);
   
   async function login(){
     await oktaAuth.signInWithRedirect();
   }
+
+  function demoLogin() {
+    setDemoUser({
+      name: 'Alexia Rodriguez',
+      email: 'alexia.rodriguez@ontariohealth.ca'
+    });
+  }
+
+  function demoLogout() {
+    setDemoUser(null);
+  }
+
+  const isAuthenticated = authState?.isAuthenticated || Boolean(demoUser);
 
 
   //main
@@ -28,13 +42,17 @@ function App(){
       <Route
         path = "*"
         element = {
-          !authState || !authState.isAuthenticated?(
+          !isAuthenticated ? (
             <Login
-            login = {login}
+              login = {login}
+              demoLogin = {demoLogin}
             />
           ):(
             <EhrApp 
-            oktaAuth = {oktaAuth}/>
+              oktaAuth = {oktaAuth}
+              demoUser = {demoUser}
+              demoLogout = {demoLogout}
+            />
           )
         }
       />
