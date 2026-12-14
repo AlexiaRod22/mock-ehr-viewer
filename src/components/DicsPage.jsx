@@ -1,6 +1,7 @@
 import {useState, useEffect} from 'react';
 import {getDicsStudies} from '../services/dicsService';
 import {formatDate} from '../utils/dateUtils';
+import DataTable from './DataTable';
 
 function DicsPage({patient, setCurrentPage, setSelectedStudy}){
     const [studies,setStudies] = useState([]);
@@ -11,51 +12,68 @@ function DicsPage({patient, setCurrentPage, setSelectedStudy}){
 
             setStudies(results);
         }
-        loadStudies();
-    }, []);
+        if (patient?.fhirId) {
+            loadStudies();
+        }
+    }, [patient?.fhirId]);
+
+    const columns = [
+        {
+            key: 'studyDate',
+            label: 'Study Date',
+            sortable: true,
+            nowrap: true,
+            searchValue: (row) => formatDate(row.studyDate),
+            render: (row) => formatDate(row.studyDate)
+        },
+        {
+            key: 'description',
+            label: 'Study Name',
+            sortable: true,
+            render: (row) => row.description
+        },
+        {
+            key: 'modality',
+            label: 'Modality',
+            sortable: true,
+            render: (row) => row.modality || 'DICOM'
+        },
+        {
+            key: 'seriesCount',
+            label: 'Number of Series',
+            sortable: true,
+            render: (row) => row.seriesCount ?? 0
+        },
+        {
+            key: 'action',
+            label: 'Action',
+            sortable: false,
+            searchValue: () => '',
+            render: (row) => (
+                <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => {
+                        setSelectedStudy(row);
+                        setCurrentPage('imagingViewer');
+                    }}
+                > 
+                    View Images
+                </button>
+            )
+        }
+    ];
 
     return(
         <div className="detail-page">
-            <h2>DICS</h2>
+            <h2 className="mb-3">DICS — Diagnostic Imaging Studies</h2>
 
-            <p>
-                {studies.length}{' '} Results
-            </p>
-            
-
-            {studies.map((study,index) => (
-                <div
-                    className="detail-card"
-                    key={index}
-                >
-                    <strong>
-                        {study.description}
-                    </strong>
-
-                    <p>
-                        Number of Series:
-                        {' '}
-                        {study.seriesCount ?? 0}
-                    </p>
-
-                    <p>
-                        Modality:
-                        {' '}
-                        {study.modality}
-                    </p>
-
-                    <p>
-                        {formatDate(study.studyDate)}
-                    </p>
-
-                    <button onClick={() => {
-                        setSelectedStudy(study);
-                        setCurrentPage('imagingViewer');
-                    }}>
-                        View Images
-                    </button>
-                </div>
-            ))}
+            <DataTable
+                columns={columns}
+                data={studies}
+                searchPlaceholder="Search studies, dates, or modality"
+                emptyMessage="No diagnostic imaging studies found for this patient."
+            />
         </div>
 
     );

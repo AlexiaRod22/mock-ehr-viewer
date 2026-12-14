@@ -159,11 +159,37 @@ body{
   align-items:center;
   text-align: center;
 }
-.search-section{
+
+.search-section {
   display: flex;
   justify-content: center;
-  align-items: flex-end;
+  align-items: center;
+  gap: 0.75rem;
   margin-bottom: 2rem;
+}
+
+.oh-search-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.oh-search-wrapper input.form-control {
+  padding-left: 2.5rem;
+  min-width: 300px;
+}
+
+.oh-search-wrapper .search-icon {
+  position: absolute;
+  left: 0.9rem;
+  color: var(--text-secondary);
+  pointer-events: none;
+  transition: color 0.15s ease;
+}
+
+/* Light up the magnifying glass icon in Ontario Health blue when typing/focused */
+.oh-search-wrapper:focus-within .search-icon {
+  color: var(--oh-primary);
 }
 
 input {
@@ -294,6 +320,52 @@ button:hover {
   display: grid;
   grid-template-columns: repeat(4,1fr);
   gap: 2rem;
+}
+
+.oh-table {
+  text-align: left;
+}
+
+.oh-table thead th {
+  background-color: var(--panel-background);
+  color: var(--text-primary);
+  font-weight: 600;
+  border-bottom: 2px solid var(--oh-primary);
+  padding: 1rem 1.25rem;
+  text-align: left;
+  transition: color 0.15s ease;
+}
+
+.oh-table thead th.cursor-pointer {
+  cursor: pointer;
+  user-select: none;
+}
+
+.oh-table thead th.cursor-pointer:hover {
+  background-color: var(--panel-background);
+  color: var(--oh-blue-hover);
+}
+
+.oh-table thead th.active-sort {
+  color: var(--oh-primary);
+}
+
+.oh-table tbody td {
+  padding: 1.15rem 1.25rem;
+  color: var(--text-primary);
+  vertical-align: middle;
+  text-align: left;
+}
+
+/* Override Bootstrap's default grey row hover with Ontario Health light blue */
+.oh-table.table-hover > tbody > tr:hover > * {
+  --bs-table-bg-state: var(--oh-primary-light);
+  background-color: var(--oh-primary-light);
+}
+
+.oh-table .btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.875rem;
 }
 
 .accordion-button:not(.collapsed) {

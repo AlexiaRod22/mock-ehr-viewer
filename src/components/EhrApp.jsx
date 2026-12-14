@@ -118,20 +118,29 @@ function EhrApp({oktaAuth, demoUser, demoLogout}){
                             {showPatientSearch &&(
                                 <>
                                 <h2>Patient Search</h2>
-                                <div className = "search-section">
-                                    <input
-                                    type = "text"
-                                    placeholder = "Enter Health Card Number"
-                                    value = {healthCardNumber}
-                                    onChange = {(event) => setHealthCardNumber(event.target.value)}
-                                    />
+                                <div className="search-section">
+                                    <div className="oh-search-wrapper">
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            placeholder="Enter Health Card Number"
+                                            value={healthCardNumber}
+                                            onChange={(event) => setHealthCardNumber(event.target.value)}
+                                            onKeyDown={(event) => {
+                                                if (event.key === 'Enter' && !loading) {
+                                                    retrievePatient();
+                                                }
+                                            }}
+                                        />
+                                        <i className="fas fa-search search-icon"></i>
+                                    </div>
 
                                     <button
-                                    onClick = {retrievePatient}
-                                    disabled = {loading}>
+                                        onClick={retrievePatient}
+                                        disabled={loading}
+                                    >
                                         Retrieve Patient
                                     </button>
-
                                 </div>
 
 

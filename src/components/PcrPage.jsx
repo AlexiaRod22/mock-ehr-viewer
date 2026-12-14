@@ -5,7 +5,7 @@ import { calculateAge } from '../utils/ageUtils';
 function PcrPage({patient}){
     return(
         <div className = "detail-page">
-            <h2>PCR</h2>
+            <h2 className = "mb-3">PCR — Patient Information</h2>
 
             <div className = "detail-card">
                 <div className = "detail-grid">
