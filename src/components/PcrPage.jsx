@@ -7,47 +7,35 @@ function PcrPage({patient}){
         <div className = "detail-page">
             <h2 className = "mb-3">PCR — Patient Information</h2>
 
-            <div className = "detail-card">
-                <div className = "detail-grid">
-                    <div>
-                        <strong>Name</strong>
-                        <p>{patient.name}</p>
-                    </div>
+            <div className = "detail-card p-0 overflow-hidden shadow-none">
+                <div className = "pcr-grid">
+                    {/* Row 1: Demographics Headers */}
+                    <div className="pcr-grid-header">Name</div>
+                    <div className="pcr-grid-header">Health Card Number</div>
+                    <div className="pcr-grid-header">Age</div>
+                    <div className="pcr-grid-header">Date of Birth</div>
+                    
 
-                    <div>
-                        <strong>Health Card Number</strong>
-                        <p>{formatHcn(patient.hcn)}</p>
-                    </div>
+                    {/* Row 2: Demographics Data */}
+                    <div className="pcr-grid-data">{patient.name}</div>
+                    <div className="pcr-grid-data">{formatHcn(patient.hcn)}</div>
+                    <div className="pcr-grid-data">{calculateAge(patient.dob)}</div>
+                    <div className="pcr-grid-data">{formatDate(patient.dob)}</div>
+                    
 
-                    <div>
-                        <strong>Date of Birth</strong>
-                        <p>{formatDate(patient.dob)}</p>
-                    </div>
+                    {/* Row 3: Contact & Identity Headers */}
+                    <div className="pcr-grid-header">Gender</div>
+                    <div className="pcr-grid-header">Address</div>
+                    <div className="pcr-grid-header">Phone</div>
+                    <div className="pcr-grid-header">Email</div>
 
-                    <div>
-                        <strong>Age</strong>
-                        <p>{calculateAge(patient.dob)}</p>
+                    {/* Row 4: Contact & Identity Data */}
+                    <div className="pcr-grid-data">{patient.gender}</div>
+                    <div className="pcr-grid-data" style={{ whiteSpace: 'pre-line' }}>
+                        {formatAddress(patient.address)}
                     </div>
-
-                    <div>
-                        <strong>Gender</strong>
-                        <p>{patient.gender}</p>
-                    </div>
-
-                    <div>
-                        <strong>Address</strong>
-                        <p style={{ whiteSpace: 'pre-line' }}>{formatAddress(patient.address)}</p>
-                    </div>
-
-                    <div>
-                        <strong>Phone</strong>
-                        <p>{patient.phone}</p>
-                    </div>
-
-                    <div>
-                        <strong>Email</strong>
-                        <p>{patient.email}</p>
-                    </div>
+                    <div className="pcr-grid-data">{patient.phone}</div>
+                    <div className="pcr-grid-data">{patient.email}</div>
                 </div>  
             </div>
         </div>

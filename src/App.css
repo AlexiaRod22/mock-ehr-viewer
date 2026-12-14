@@ -317,10 +317,41 @@ button:hover {
   box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
 
-.detail-grid{
+.pcr-grid {
   display: grid;
-  grid-template-columns: repeat(4,1fr);
-  gap: 2rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  text-align: center;
+}
+
+.pcr-grid-header {
+  background-color: var(--oh-primary-light);
+  color: var(--text-primary);
+  font-weight: 600;
+  padding: 0.85rem 1rem;
+  border-bottom: 2px solid var(--oh-primary);
+  border-right: 1px solid var(--border-color);
+}
+
+.pcr-grid-data {
+  background-color: var(--panel-background);
+  color: var(--text-primary);
+  padding: 1.15rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Remove right border on the 4th column of every row */
+.pcr-grid > div:nth-child(4n) {
+  border-right: none;
+}
+
+/* Remove bottom border on the final data row (items 13–16) */
+.pcr-grid > div:nth-child(n + 13) {
+  border-bottom: none;
 }
 
 .oh-table {
@@ -367,6 +398,10 @@ button:hover {
 .oh-table .btn-sm {
   padding: 0.35rem 0.75rem;
   font-size: 0.875rem;
+}
+
+.card-footer{
+  background-color: var(--oh-primary-light);
 }
 
 .accordion-button:not(.collapsed) {
