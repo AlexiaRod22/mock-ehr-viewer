@@ -14,45 +14,30 @@ function DicsTile({patient}){
         loadStudies();
     }, []);
 
-    return(
+    return (
         <div className="tile">
-            <h3>DICS</h3>
+            <div className="tile-header">
+                <h4>DICS</h4>
+                <span className="tile-count">
+                    {studies.length} {' '}
+                    Result 
+                    {studies.length>1 && 's'}
+                </span>
+            </div>
 
-            <p>
-                {studies.length}{' '} Results
-            </p>
-            
-
-
-
-            {studies.map((study,index) => (
-                <div
-                    className="result-card"
-                    key={index}
-                >
-                    <strong>
-                        {study.description}
-                    </strong>
-
-                    <p>
-                        Number of Series:
-                        {' '}
-                        {study.seriesCount ?? 0}
-                    </p>
-
-                    <p>
-                        Modality:
-                        {' '}
-                        {study.modality}
-                    </p>
-
-                    <p>
-                        {formatDate(study.studyDate)}
-                    </p>
-                </div>
-            ))}
+            {studies.length === 0 ? (
+                <div className="tile-row text-muted">No imaging studies found.</div>
+            ) : (
+                studies.map((study, index) => (
+                    <div className="tile-row" key={study.studyId || index}>
+                        <p><strong>{study.description}</strong></p>
+                        <p>Number of Series: {study.seriesCount ?? 0}</p>
+                        <p>Modality: {study.modality}</p>
+                        <small className="text-muted">{formatDate(study.studyDate)}</small>
+                    </div>
+                ))
+            )}
         </div>
-
     );
 }
 

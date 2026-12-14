@@ -277,25 +277,51 @@ button:hover {
 }
 
 .tile{
-  background-color:
-    var(--panel-background);
-  
-  box-shadow:
-    0 1px 3px rgba(0,0,0,0.08);
-
-  border: 1px solid
-    var(--border-color);
-
-  box-shadow:
-    0 2px 4px rgba(0,0,0,0.05);
-
+  background-color: var(--panel-background);
+  border: 1px solid var(--border-color);
   border-radius: 4px;
-
-  padding: 1rem;
-
+  padding: 0;
   margin-bottom: 2rem;
-  height: 400px;
+  height: 420px;
   overflow-y: auto;
+  text-align: left;
+}
+
+.tile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 1.25rem;
+  padding-top: 1rem;
+  border-bottom: 2px solid var(--oh-primary);
+  background-color: var(--panel-background);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.tile-header .tile-count {
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--text-secondary);
+}
+
+.tile-row {
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.tile-row:last-child {
+  border-bottom: none;
+}
+
+.tile-row p {
+  margin-bottom: 0.25rem;
+}
+
+.tile-row p:last-child {
+  margin-bottom: 0;
 }
 
 .result-card {

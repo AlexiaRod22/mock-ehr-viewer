@@ -5,18 +5,35 @@ import { calculateAge } from '../utils/ageUtils';
 
 function PcrTile({patient}){
     return(
-        <div className = "tile">
-            <h3>PCR</h3>
+        <div className="tile">
+            <div className="tile-header">
+                <h4>PCR</h4>
+            </div>
 
-            <p>Name:  {patient.name} </p>
-            <p>HCN: {formatHcn(patient.hcn)}</p>
-            <p>DOB: {formatDate(patient.dob)}</p>
-            <p>Age: {calculateAge(patient.dob)}</p>
-            <p>Gender: {patient.gender}</p>
-            <p style={{ whiteSpace: 'pre-line' }}>Address: {formatAddress(patient.address)}</p>
-            <p>Phone: {patient.phone}</p>
-            <p>Email: {patient.email}</p>
-
+            <div className="tile-row">
+                <strong>Name:</strong> {patient.name}
+            </div>
+            <div className="tile-row">
+                <strong>HCN:</strong> {formatHcn(patient.hcn)}
+            </div>
+            <div className="tile-row">
+                <strong>DOB:</strong> {formatDate(patient.dob)}
+            </div>
+            <div className="tile-row">
+                <strong>Age:</strong> {calculateAge(patient.dob)}
+            </div>
+            <div className="tile-row">
+                <strong>Gender:</strong> {patient.gender}
+            </div>
+            <div className="tile-row" style={{ whiteSpace: 'pre-line' }}>
+                <strong>Address:</strong> {formatAddress(patient.address)}
+            </div>
+            <div className="tile-row">
+                <strong>Phone:</strong> {patient.phone}
+            </div>
+            <div className="tile-row">
+                <strong>Email:</strong> {patient.email}
+            </div>
         </div>
     );
 }

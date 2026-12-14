@@ -16,32 +16,26 @@ function OlisTile({patient}){
 
     return(
         <div className="tile">
-            <h3>OLIS</h3>
+            <div className="tile-header">
+                <h4>OLIS</h4>
+                <span className="tile-count">
+                    {labResults.length} {' '}
+                    Result 
+                    {labResults.length>1 && 's'}
+                </span>
+            </div>
 
-            <p>
-                {labResults.length}{' '} Results
-            </p>
-
-            {labResults.map((result,index) => (
-                <div
-                    className="result-card"
-                    key={index}
-                >
-                    <strong>
-                        {result.testName}
-                    </strong>
-
-                    <p>
-                        {result.value}
-                        {' '}
-                        {result.unit}
-                    </p>
-
-                    <small>
-                        {formatDate(result.date)}
-                    </small>
-                </div>
-            ))}
+            {labResults.length === 0 ? (
+                <div className="tile-row text-muted">No lab results found.</div>
+            ) : (
+                labResults.map((result, index) => (
+                    <div className="tile-row" key={index}>
+                        <p><strong>{result.testName}</strong></p>
+                        <p>{result.value} {result.unit}</p>
+                        <p>{formatDate(result.date)}</p>
+                    </div>
+                ))
+            )}
         </div>
     );
 }
