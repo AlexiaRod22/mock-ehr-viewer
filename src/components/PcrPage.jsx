@@ -1,12 +1,13 @@
 import {formatDate} from '../utils/dateUtils';
+import { formatAddress } from '../utils/addressUtils';
+import { formatHcn } from '../utils/hcnUtils';
+import { calculateAge } from '../utils/ageUtils';
 function PcrPage({patient}){
     return(
         <div className = "detail-page">
             <h2>PCR</h2>
 
             <div className = "detail-card">
-                <h3>Patient Information</h3>
-
                 <div className = "detail-grid">
                     <div>
                         <strong>Name</strong>
@@ -14,8 +15,8 @@ function PcrPage({patient}){
                     </div>
 
                     <div>
-                        <strong>HCN</strong>
-                        <p>{patient.hcn}</p>
+                        <strong>Health Card Number</strong>
+                        <p>{formatHcn(patient.hcn)}</p>
                     </div>
 
                     <div>
@@ -24,8 +25,28 @@ function PcrPage({patient}){
                     </div>
 
                     <div>
+                        <strong>Age</strong>
+                        <p>{calculateAge(patient.dob)}</p>
+                    </div>
+
+                    <div>
                         <strong>Gender</strong>
                         <p>{patient.gender}</p>
+                    </div>
+
+                    <div>
+                        <strong>Address</strong>
+                        <p style={{ whiteSpace: 'pre-line' }}>{formatAddress(patient.address)}</p>
+                    </div>
+
+                    <div>
+                        <strong>Phone</strong>
+                        <p>{patient.phone}</p>
+                    </div>
+
+                    <div>
+                        <strong>Email</strong>
+                        <p>{patient.email}</p>
                     </div>
                 </div>  
             </div>

@@ -35,10 +35,12 @@ h1 {
 
 h2 {
   color: var(--text-primary);
+  font-size: 1.75rem
 }
 
 body{
   font-family: var(--font-primary);
+  font-size: 1rem;
   background-color:
     var(--panel-background);
   color:
@@ -140,11 +142,15 @@ body{
 
 .app-layout{
   display: flex;
-  gap: 4rem;
+  gap: 6rem;
 }
 
 .oh-sidebar {
   position: static !important;
+}
+
+.oh-sidebar .nav-link {
+  font-size: 0.90rem;
 }
 
 .content-area{
@@ -213,11 +219,8 @@ button:hover {
   margin-bottom: 2rem;
 }
 
-.patient-details {
-  display: flex;
-  justify-content: space-around;
-  flex-wrap: wrap;
-  gap: 2rem;
+.content{
+  text-align: left;
 }
 
 .dashboard-title{
@@ -289,7 +292,7 @@ button:hover {
 
 .detail-grid{
   display: grid;
-  grid-template-columns: repeat(2,1fr);
+  grid-template-columns: repeat(4,1fr);
   gap: 2rem;
 }
 

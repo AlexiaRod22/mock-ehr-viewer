@@ -11,17 +11,25 @@ async function getPatientByIdentifier(identifier){
 }
 
 function mapPatient(patientResource){
+    const formattedGender = patientResource.gender? patientResource.gender.charAt(0).toUpperCase() + patientResource.gender.slice(1) : 'Unknown';
     return{
         name: `${patientResource.name?.[0]?.given?.[0] || ''} ` + 
         `${patientResource.name?.[0]?.family || ''}`,
 
         dob: patientResource.birthDate,
 
-        gender: patientResource.gender,
+        gender: formattedGender,
 
         fhirId: patientResource.id,
 
-        hcn: patientResource.identifier?.[0]?.value
+        hcn: patientResource.identifier?.[0]?.value,
+
+        address: patientResource.address?.[0],
+
+        phone: patientResource.telecom?.find((t) => t.system === 'phone')?.value,
+
+        email: patientResource.telecom?.find((t) => t.system === 'email')?.value,
+
     };
 
 }
