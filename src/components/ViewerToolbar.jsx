@@ -1,6 +1,6 @@
 import {useRef, useState, useEffect} from 'react';
 
-function ViewerToolbar({selectedSeriesIndex, currentInstanceIndex, totalInstances, isPlaying, onTogglePlay,
+function ViewerToolbar({currentInstanceIndex, totalInstances, isPlaying, onTogglePlay,
     onFirst, onPrev, onNext, onLast, onZoomIn, onZoomOut, onToggleMagnifier, isMagnifierActive, onRotate, onFlip,
     onBrightnessUp, onBrightnessDown, onSelectPreset, onInvert, onSelectColormap, onReset }) {
     
@@ -22,11 +22,6 @@ function ViewerToolbar({selectedSeriesIndex, currentInstanceIndex, totalInstance
         { label: 'HSV', id: 'hsv' },
         { label: 'Spectral', id: 'spectral' }
     ];  
-
-    useEffect(() => {
-        setPresetSelected('Default');
-        setLutSelected('Grayscale');
-    }, [selectedSeriesIndex]);
 
     useEffect(() => {
         const handleClickOutside = (event) => {

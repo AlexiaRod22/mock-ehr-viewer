@@ -11,8 +11,10 @@ function DicsTile({patient}){
 
             setStudies(results);
         }
-        loadStudies();
-    }, []);
+        if (patient?.fhirId) {
+            loadStudies();
+        }
+    }, [patient.fhirId]);
 
     return (
         <div className="tile">

@@ -11,8 +11,10 @@ function OlisTile({patient}){
             setLabResults(results);
         }
 
-        loadResults();
-    }, [])
+        if (patient?.fhirId) {
+            loadResults();
+        }
+    }, [patient.fhirId])
 
     return(
         <div className="tile">

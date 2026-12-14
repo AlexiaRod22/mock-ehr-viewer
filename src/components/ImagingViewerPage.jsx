@@ -9,7 +9,7 @@ import MagnifierLens from './MagnifierLens';
 import { cornerstone } from '../utils/cornerstoneSetup';
 import { getMappedStudy } from '../services/orthancService';
 
-function ImagingViewerPage({ patient, study, setCurrentPage }) {
+function ImagingViewerPage({ patient, study}) {
 
     const [orthancStudy, setOrthancStudy] = useState(null);
     const [selectedSeriesIndex, setSelectedSeriesIndex] = useState(0);
@@ -65,6 +65,17 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
 
     const currentSeries = orthancStudy?.series?.[selectedSeriesIndex] || null;
     const totalInstances = currentSeries?.imageIds?.length || 0;
+
+        //helper for viewport info
+    const syncViewportInfo = () => {
+        const element = viewerRef.current;
+        if (!element || totalInstances === 0) return;
+
+        const viewport = cornerstone.getViewport(element);
+        if (viewport) {
+            setViewportInfo({scale: viewport.scale, windowWidth: viewport.voi.windowWidth, windowCenter: viewport.voi.windowCenter});
+        }
+    };
         
     //Loads the series + selected instance (runs anytime new series selected or instance changes)
     useEffect(() => {
@@ -103,9 +114,9 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
             setIsPlaying(false);
 
             if(e.deltaY > 0){
-                handleNextInstance();
+                setCurrentInstanceIndex((index) => ((index + 1) % totalInstances));
             }else{
-                handlePrevInstance();
+                setCurrentInstanceIndex((index) => (index > 0? index-1: totalInstances - 1));
             }
         };
 
@@ -157,16 +168,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
         setCurrentInstanceIndex(0);
     };
     
-    //helper for viewport info
-    const syncViewportInfo = () => {
-        const element = viewerRef.current;
-        if (!element || totalInstances === 0) return;
 
-        const viewport = cornerstone.getViewport(element);
-        if (viewport) {
-            setViewportInfo({scale: viewport.scale, windowWidth: viewport.voi.windowWidth, windowCenter: viewport.voi.windowCenter});
-        }
-    };
 
     //Navigation Handlers for Instances
     const handleFirstInstance = () => {
@@ -316,7 +318,7 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
 
             <div>
                 <ViewerToolbar
-                    selectedSeriesIndex = {selectedSeriesIndex}
+                    key = {selectedSeriesIndex}
                     currentInstanceIndex = {currentInstanceIndex}
                     totalInstances = {totalInstances}
                     isPlaying = {isPlaying}
