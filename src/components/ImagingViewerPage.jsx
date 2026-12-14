@@ -299,11 +299,6 @@ function ImagingViewerPage({ patient, study, setCurrentPage }) {
 
     return (
         <div className="detail-page">
-            <button onClick={() => setCurrentPage('dics')}>
-                ← Back to DICS
-            </button>
-
-            <h2>Diagnostic Imaging Viewer</h2>
 
             {patient && (
                 <PatientCard patient = {patient}/>

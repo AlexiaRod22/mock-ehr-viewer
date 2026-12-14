@@ -1,28 +1,45 @@
-function Header({userName, logout, notifications, openMessages, hasUnreadNotifications}){
+function Header({userName, logout, notifications, openMessages, hasUnreadNotifications, isDicomViewer = false, onBackToDics}){
     return(
         <header className = "oh-header">
                 <div className = "header-left">
                     <a className = "navbar-brand"> Ontario Health </a>
-                    <a className = "app-title" > EHR Viewer </a>
+                    <a className = "app-title" > 
+                        {isDicomViewer? 'DICOM Viewer' : 'EHR Viewer'}
+                    </a>
                 </div>
 
-                <ul className="nav">
-                    <li className="nav-item">        
-                        <button
-                            className = "notification-link"
-                            onClick = {openMessages}
-                        >
-                            <div className = "icon-circle">
-                                {notifications >0 && hasUnreadNotifications &&(
-                                    <span className = "notification-badge">
-                                        {notifications}
-                                    </span>
-                                )}
-                            
-                                <i className = "fa-light fa-bell"></i>
-                            </div>
-                        </button>
-                    </li>
+                <ul className="nav align-items-center">
+                    {isDicomViewer ? (
+                        <li className="nav-item me-3">
+                            <button
+                                type="button"
+                                className="back-btn"
+                                onClick={onBackToDics}
+                                style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}
+                            >
+                                <i className="fas fa-arrow-left"></i> 
+                                {' '}
+                                Back to DICS
+                            </button>
+                        </li>
+                    ) : (
+                        <li className="nav-item">
+                            <button
+                                className="notification-link"
+                                onClick={openMessages}
+                            >
+                                <div className="icon-circle">
+                                    {notifications > 0 && hasUnreadNotifications && (
+                                        <span className="notification-badge">
+                                            {notifications}
+                                        </span>
+                                    )}
+
+                                    <i className="fa-light fa-bell"></i>
+                                </div>
+                            </button>
+                        </li>
+                    )}
 
                     <li className="nav-item dropdown">    
                         <details>
